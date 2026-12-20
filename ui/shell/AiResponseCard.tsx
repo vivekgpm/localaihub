@@ -1,5 +1,16 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { hubInvoke } from "./api";
+import { useActiveModuleId } from "./feedbackContext";
 import { parseInlineTokens, parseMarkdownBlocks } from "./markdown";
+
+const FEEDBACK_REASONS = [
+  "uncited numbers",
+  "raw HTML tags",
+  "hallucinated link",
+  "missed diet",
+  "too verbose",
+  "generic advice",
+];
 
 function isYouTubeUrl(url: string): boolean {
   try {
@@ -73,16 +84,43 @@ export function AiResponseCard({
   meta,
   content,
   defaultCollapsed = false,
+  moduleId,
+  agent = "assistant",
 }: {
   title?: string;
   meta: string;
   content: string;
   defaultCollapsed?: boolean;
+  moduleId?: string;
+  agent?: string;
 }) {
+  const activeModule = useActiveModuleId();
+  const targetModule = moduleId ?? activeModule;
   const [copied, setCopied] = useState(false);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const [feedbackState, setFeedbackState] = useState<"idle" | "picking_reason" | "saved_up" | "saved_down">("idle");
+  const [feedbackNote, setFeedbackNote] = useState<string | null>(null);
 
   const blocks = useMemo(() => parseMarkdownBlocks(content), [content]);
+
+  async function submitFeedback(rating: "up" | "down", reason = "") {
+    try {
+      const res = await hubInvoke<{ proposed_lesson?: { created: boolean } | null }>(
+        "learning_record_feedback",
+        { moduleId: targetModule, agent, rating, reason }
+      );
+      setFeedbackState(rating === "up" ? "saved_up" : "saved_down");
+      if (rating === "down" && res.proposed_lesson?.created) {
+        setFeedbackNote("Lesson proposed in Eval & Learning (review to approve).");
+      } else if (rating === "up") {
+        setFeedbackNote("Thanks! Recorded locally.");
+      } else {
+        setFeedbackNote("Feedback saved locally.");
+      }
+    } catch {
+      setFeedbackNote("Could not save feedback right now.");
+    }
+  }
 
   async function handleCopy() {
     try {
@@ -215,6 +253,57 @@ export function AiResponseCard({
             }
           })}
         </div>
+      )}
+
+      {/* Local Self-Learning Feedback Footer */}
+      {!collapsed && (
+        <footer
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+            flexWrap: "wrap",
+            padding: "8px 16px",
+            borderTop: "1.5px solid var(--pop-surface-variant)",
+            background: "var(--pop-surface-low)",
+            fontSize: 12,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <span style={{ color: "var(--pop-muted)", fontWeight: 600 }}>Helpful?</span>
+            <button
+              type="button"
+              className="ai-card-btn"
+              disabled={feedbackState === "saved_up" || feedbackState === "saved_down"}
+              onClick={() => void submitFeedback("up")}
+            >
+              👍 Yes
+            </button>
+            <button
+              type="button"
+              className="ai-card-btn"
+              disabled={feedbackState === "saved_up" || feedbackState === "saved_down"}
+              onClick={() => setFeedbackState("picking_reason")}
+            >
+              👎 Needs work
+            </button>
+            {feedbackState === "picking_reason" &&
+              FEEDBACK_REASONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  className="ai-card-btn"
+                  onClick={() => void submitFeedback("down", r)}
+                >
+                  {r}
+                </button>
+              ))}
+          </div>
+          {feedbackNote && (
+            <span className="studio-chip studio-chip-emerald">{feedbackNote}</span>
+          )}
+        </footer>
       )}
     </article>
   );

@@ -24,18 +24,29 @@ import {
   recordCost,
 } from "../cost/index.mjs";
 import {
+  getApprovedLessonsForPrompt,
+  proposeLesson,
+} from "../learning/loop.mjs";
+import {
   loadFreeTierNotices,
   privacyTierLabel,
 } from "../providers/adapter.mjs";
 import { createLocalAdapter } from "../providers/local.mjs";
 import { createMockCloudAdapter } from "../providers/mock.mjs";
 import { createOpenAiCloudAdapter } from "../providers/openai.mjs";
+import { evaluateResponseSafeguards } from "./safeguards.mjs";
 
-function stageAssemble(input) {
+function stageAssemble(input, approvedLessons = []) {
   const messages = [];
+  const lessonsBlock =
+    approvedLessons.length > 0
+      ? "User-approved lessons (follow strictly):\n" +
+        approvedLessons.map((l) => `- ${l}`).join("\n")
+      : "";
   const systemParts = [
     input.system_prompt,
     input.skill_instructions,
+    lessonsBlock,
     input.retrieved_context,
   ]
     .map((s) => (typeof s === "string" ? s.trim() : ""))
@@ -129,7 +140,8 @@ export class PrivacyGateway {
 
   prepare(input) {
     const adapter = this.buildAdapter(input);
-    const fullMessages = stageAssemble(input);
+    const approvedLessons = getApprovedLessonsForPrompt(this.db, input.module, 8);
+    const fullMessages = stageAssemble(input, approvedLessons);
     const payloadFull = JSON.stringify(fullMessages, null, 2);
 
     const shouldRedact = input.redact !== false;
@@ -167,6 +179,7 @@ export class PrivacyGateway {
       redactionSession: redaction.session,
       serializedPayload: payloadRedacted,
       ratePaise,
+      approvedLessonsCount: approvedLessons.length,
       inFlight: false,
     });
 
@@ -181,6 +194,7 @@ export class PrivacyGateway {
       redacted: redaction.redacted,
       redaction_counts: redaction.counts,
       redaction_total: redaction.totalRedactions,
+      applied_lessons_count: approvedLessons.length,
       payload_full: payloadFull,
       payload_redacted: payloadRedacted,
       tokens_in: est.tokens_in,
@@ -285,6 +299,28 @@ export class PrivacyGateway {
       cost_inr_paise: costInrPaise,
     });
 
+    const safeguards = evaluateResponseSafeguards({
+      moduleId: entry.input.module,
+      rawResponse: response.content,
+      contextText: entry.input.retrieved_context ?? "",
+      wasRedacted: entry.redacted,
+    });
+
+    // Propose pending self-learning lessons from safeguard warnings (user approves before active!).
+    let proposedLessonsCount = 0;
+    for (const w of safeguards.warnings) {
+      if (w.suggestedLesson) {
+        const res = proposeLesson(this.db, {
+          moduleId: entry.input.module,
+          source: "safeguard",
+          status: "pending",
+          code: w.code,
+          text: w.suggestedLesson,
+        });
+        if (res?.created) proposedLessonsCount++;
+      }
+    }
+
     const rehydrated = stageRehydrate(response.content, entry.redactionSession);
 
     return {
@@ -292,6 +328,9 @@ export class PrivacyGateway {
       raw_content: response.content,
       rehydrated: rehydrated !== response.content,
       redaction_counts: entry.redactionCounts,
+      safeguards,
+      proposed_lessons_count: proposedLessonsCount,
+      applied_lessons_count: entry.approvedLessonsCount ?? 0,
       tier: entry.tier,
       tier_label: privacyTierLabel(entry.tier),
       tokens_in: response.tokens_in,

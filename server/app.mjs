@@ -12,10 +12,22 @@ import {
   setAuditRetention,
 } from "./audit/index.mjs";
 import { getCostSummary, setCostCaps } from "./cost/index.mjs";
+import { runAllEvals } from "./eval/runner.mjs";
 import { FinanceStore } from "./finance/store.mjs";
 import { parseCasText } from "./ingest/casParser.mjs";
 import { parseLabReportText } from "./ingest/labReportParser.mjs";
 import { extractPdfLines } from "./ingest/pdfExtract.mjs";
+import {
+  deleteLesson,
+  exportLessonsMarkdown,
+  getFeedbackStats,
+  listEvalRuns,
+  listLessons,
+  proposeLesson,
+  recordEvalRun,
+  recordFeedback,
+  updateLesson,
+} from "./learning/loop.mjs";
 import { ModuleLoader } from "./modules/loader.mjs";
 import { PrivacyGateway } from "./privacy/gateway.mjs";
 import { createLocalAdapter } from "./providers/local.mjs";
@@ -333,6 +345,53 @@ export function createHubApp({
         }
         return { ok: true, imported };
       }
+      case "learning_record_feedback":
+        return recordFeedback(db, {
+          auditId: args.auditId ? String(args.auditId) : null,
+          moduleId: String(args.moduleId ?? "hub"),
+          agent: String(args.agent ?? "assistant"),
+          rating: String(args.rating ?? ""),
+          reason: args.reason ? String(args.reason) : "",
+          comment: args.comment ? String(args.comment) : "",
+        });
+      case "learning_list_lessons":
+        return listLessons(
+          db,
+          args.moduleId ? String(args.moduleId) : null,
+          args.status ? String(args.status) : null
+        );
+      case "learning_add_lesson":
+        return proposeLesson(db, {
+          moduleId: String(args.moduleId ?? "finance"),
+          source: "manual",
+          status: args.status === "approved" ? "approved" : "pending",
+          code: "manual",
+          text: String(args.text ?? ""),
+        });
+      case "learning_update_lesson":
+        return updateLesson(db, {
+          id: String(args.id ?? ""),
+          status: args.status ? String(args.status) : undefined,
+          text: typeof args.text === "string" ? args.text : undefined,
+        });
+      case "learning_delete_lesson":
+        return deleteLesson(db, String(args.id ?? ""));
+      case "learning_stats":
+        return getFeedbackStats(db);
+      case "learning_export_markdown":
+        return exportLessonsMarkdown(db, args.moduleId ? String(args.moduleId) : null);
+      case "eval_run": {
+        const report = runAllEvals(repoRoot);
+        const saved = recordEvalRun(db, {
+          totalCases: report.totalCases,
+          passed: report.passed,
+          scorePct: report.scorePct,
+          details: report.byCategory,
+        });
+        return { ...report, run: saved };
+      }
+      case "eval_history":
+        return listEvalRuns(db, Number(args.limit ?? 15));
       case "module_kv_get": {
         const moduleId = String(args.moduleId ?? "");
         const key = String(args.key ?? "");

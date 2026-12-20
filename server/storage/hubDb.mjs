@@ -102,7 +102,48 @@ INSERT OR IGNORE INTO profile (id, locale, currency, display_name, household)
     VALUES (1, 'en-IN', 'INR', '', '[]');
 `;
 
-const MIGRATIONS = [[1, MIGRATION_001]];
+const MIGRATION_002 = `
+CREATE TABLE IF NOT EXISTS response_feedback (
+    id         TEXT PRIMARY KEY,
+    ts         TEXT NOT NULL,
+    audit_id   TEXT,
+    module     TEXT NOT NULL,
+    agent      TEXT NOT NULL,
+    rating     TEXT NOT NULL CHECK (rating IN ('up', 'down')),
+    reason     TEXT,
+    comment    TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_feedback_module ON response_feedback(module);
+
+CREATE TABLE IF NOT EXISTS learning_lessons (
+    id         TEXT PRIMARY KEY,
+    ts         TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    module     TEXT NOT NULL,
+    source     TEXT NOT NULL CHECK (source IN ('safeguard', 'feedback', 'manual')),
+    status     TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'disabled')),
+    code       TEXT,
+    text       TEXT NOT NULL,
+    UNIQUE(module, text)
+);
+
+CREATE INDEX IF NOT EXISTS idx_lessons_module_status ON learning_lessons(module, status);
+
+CREATE TABLE IF NOT EXISTS eval_runs (
+    id          TEXT PRIMARY KEY,
+    ts          TEXT NOT NULL,
+    total_cases INTEGER NOT NULL,
+    passed      INTEGER NOT NULL,
+    score_pct   INTEGER NOT NULL,
+    details_json TEXT NOT NULL
+);
+`;
+
+const MIGRATIONS = [
+  [1, MIGRATION_001],
+  [2, MIGRATION_002],
+];
 
 export class HubDb {
   /** @param {string} dbPath */

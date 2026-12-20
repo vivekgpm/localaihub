@@ -1,10 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { AuditLogScreen } from "../audit-log/AuditLogScreen";
 import { CostsScreen } from "../costs/CostsScreen";
+import { EvalLearningScreen } from "../eval-learning/EvalLearningScreen";
 import { ModuleHost } from "../module-host/ModuleHost";
 import { loadInstalledModules, type LoadedModule } from "../module-host/loader";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { isTauriRuntime } from "./api";
+import { ActiveModuleContext } from "./feedbackContext";
 
 interface ModuleVisualMeta {
   accent: string;
@@ -75,7 +77,7 @@ const DEFAULT_META: ModuleVisualMeta = {
 export function HubShell() {
   const [modules, setModules] = useState<LoadedModule[]>([]);
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
-  const [activeNav, setActiveNav] = useState<"module" | "audit" | "costs" | "settings">(
+  const [activeNav, setActiveNav] = useState<"module" | "audit" | "costs" | "eval" | "settings">(
     "module"
   );
 
@@ -93,7 +95,9 @@ export function HubShell() {
         ? { borderClass: "accent-emerald" as const }
         : activeNav === "costs"
           ? { borderClass: "accent-magenta" as const }
-          : { borderClass: "accent-cobalt" as const };
+          : activeNav === "eval"
+            ? { borderClass: "accent-crimson" as const }
+            : { borderClass: "accent-cobalt" as const };
 
   return (
     <div className="studio-shell">
@@ -127,6 +131,7 @@ export function HubShell() {
               [
                 ["audit", "Audit Log"],
                 ["costs", "Costs"],
+                ["eval", "Eval & Learning"],
                 ["settings", "Settings"],
               ] as const
             ).map(([key, label]) => (
@@ -201,20 +206,25 @@ export function HubShell() {
       )}
 
       {/* Main Workspace */}
-      <main className={`studio-main ${activeMeta.borderClass}`}>
-        {activeNav === "module" && activeModuleId && (
-          <ModuleHost moduleId={activeModuleId} modules={modules} />
-        )}
-        {activeNav === "audit" && <AuditLogScreen />}
-        {activeNav === "costs" && <CostsScreen />}
-        {activeNav === "settings" && <SettingsScreen />}
-        {activeNav === "module" && !activeModuleId && (
-          <div style={{ padding: 32 }}>
-            <h1>No modules loaded</h1>
-            <p style={{ color: "#464554" }}>Check modules/*/module.json</p>
-          </div>
-        )}
-      </main>
+      <ActiveModuleContext.Provider
+        value={activeNav === "module" && activeModuleId ? activeModuleId : activeNav}
+      >
+        <main className={`studio-main ${activeMeta.borderClass}`}>
+          {activeNav === "module" && activeModuleId && (
+            <ModuleHost moduleId={activeModuleId} modules={modules} />
+          )}
+          {activeNav === "audit" && <AuditLogScreen />}
+          {activeNav === "costs" && <CostsScreen />}
+          {activeNav === "eval" && <EvalLearningScreen />}
+          {activeNav === "settings" && <SettingsScreen />}
+          {activeNav === "module" && !activeModuleId && (
+            <div style={{ padding: 32 }}>
+              <h1>No modules loaded</h1>
+              <p style={{ color: "#464554" }}>Check modules/*/module.json</p>
+            </div>
+          )}
+        </main>
+      </ActiveModuleContext.Provider>
 
       <footer className="studio-footer-note">
         <span>

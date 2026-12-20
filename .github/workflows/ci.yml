@@ -29,6 +29,9 @@ jobs:
       - name: Fixtures check (size & PII patterns)
         run: npm run fixtures-check
 
+      - name: Automated eval suite (redaction, math, safeguards)
+        run: npm run eval
+
       - name: Unit tests (TS)
         run: npm test
 

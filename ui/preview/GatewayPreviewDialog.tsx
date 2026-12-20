@@ -12,6 +12,7 @@ export interface GatewayPreviewData {
   redacted: boolean;
   redaction_counts?: Record<string, number>;
   redaction_total?: number;
+  applied_lessons_count?: number;
   payload_full: string;
   payload_redacted: string;
   tokens_in: number;
@@ -112,9 +113,16 @@ export function GatewayPreviewDialog({
         <strong>{formatInrFromPaise(preview.cost_inr_paise)}</strong> (estimate)
       </p>
 
-      {countEntries.length > 0 && (
+      {(countEntries.length > 0 || (preview.applied_lessons_count ?? 0) > 0) && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#2A14B4" }}>Redacted:</span>
+          {(preview.applied_lessons_count ?? 0) > 0 && (
+            <span className="studio-chip studio-chip-emerald">
+              {preview.applied_lessons_count} approved lesson(s) applied
+            </span>
+          )}
+          {countEntries.length > 0 && (
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#2A14B4" }}>Redacted:</span>
+          )}
           {countEntries.map(([kind, count]) => (
             <span key={kind} className="studio-chip studio-chip-cobalt">
               {kind}: {count}

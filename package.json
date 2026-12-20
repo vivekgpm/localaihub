@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "egress-test": "node scripts/egress-grep.mjs",
-    "fixtures-check": "node scripts/fixtures-check.mjs"
+    "fixtures-check": "node scripts/fixtures-check.mjs",
+    "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "^6.5.438",
