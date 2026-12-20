@@ -7,12 +7,21 @@ unmaintained = "workspace"
 yanked = "deny"
 
 [licenses]
+version = 2
 allow = [
   "MIT",
   "Apache-2.0",
   "BSD-2-Clause",
   "BSD-3-Clause",
   "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "BSL-1.0",
+  "CC0-1.0",
+  "0BSD",
+  "CDLA-Permissive-2.0",
+  "Unlicense",
 ]
 
 [bans]
