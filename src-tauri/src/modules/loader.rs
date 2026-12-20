@@ -74,8 +74,7 @@ impl ModuleLoader {
         let raw = fs::read_to_string(manifest_path)?;
         let manifest: Value = serde_json::from_str(&raw)?;
 
-        let validation = self.schema.validate(&manifest);
-        if let Err(errors) = validation {
+        if let Err(errors) = self.schema.validate(&manifest) {
             let msgs: Vec<String> = errors.map(|e| e.to_string()).collect();
             anyhow::bail!("schema validation failed: {}", msgs.join("; "));
         }
