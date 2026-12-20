@@ -1,157 +1,186 @@
 # Local-First AI Hub
 
-**One local address for privacy-first, bring-your-own-key (BYOK) AI productivity apps** — designed for tech-savvy, privacy-conscious urban users in India.
+**Six personal AI productivity apps under one roof — running locally on your computer, with your own AI key.**
+
+Built for privacy-conscious urban users in India. Your statements, lab reports, notes, and plans stay on your own machine, and every AI request shows you **exactly what is being sent** before it leaves.
 
 > **Core promise:** *We never see your data, and the AI provider only sees what you approve.*
 
-Read [AGENTS.md](./AGENTS.md) before modifying anything. It holds the non-negotiable privacy, architecture, and synthetic-fixtures-only rules for both human and AI contributors.
+---
+
+## What You Need
+
+Only **two** things:
+
+1. **Node.js 22 or newer** — download the LTS installer from [nodejs.org](https://nodejs.org/).
+   - Check your version in a terminal: `node -v` (should print `v22.x.x` or higher).
+2. **Git** (only if cloning from GitHub) — from [git-scm.com](https://git-scm.com/).
+
+You do **not** need Rust, Python, Docker, C++ Build Tools, or a separate database. Everything runs in Node.js with zero extra installers.
 
 ---
 
-## Quick Start (Local Web App Mode)
+## Quick Start (3 Steps)
 
-Requires **Node.js 22+** only (no Rust, no C++ Build Tools, no cloud account).
+Open a terminal (PowerShell on Windows, or Terminal on macOS/Linux) and run:
 
-```powershell
-cd hub
+```bash
+# 1. Clone this repository and enter the hub folder
+git clone <repo-url>
+cd "AI HUB/hub"
+
+# 2. Install packages (only needed once)
 npm install
+
+# 3. Start the app
 npm run dev
 ```
 
-Open **`http://127.0.0.1:1420`**. One command launches both the React UI and the local Node API bound strictly to loopback (`127.0.0.1`).
+*(Replace `<repo-url>` with this repo's Git URL. If you downloaded a ZIP instead of cloning, just unzip it and `cd` into the `hub` folder.)*
 
-For production / standalone local serving:
+Now open your browser and go to:
 
-```powershell
+**`http://127.0.0.1:1420`**
+
+That single command starts both the UI and the local backend on your computer. Keep the terminal window open while using the app, and press `Ctrl + C` when you want to stop it.
+
+---
+
+## Connect an AI Model (Optional to Start)
+
+You can click around and try every app right away using the built-in **1-click sample data**. When you are ready to run AI requests, open **Settings** (top-right menu):
+
+### Option A — Free Local Model (Recommended)
+Works with **Ollama**, **LM Studio**, or **`freellmapi`** running on your own computer:
+
+1. In **Settings**, enter a Key ID (for example `provider:freellmapi` or `provider:local`).
+2. Paste your API key (for Ollama with no key, any placeholder works) and click **Store key**.
+   - *Only the last 4 characters are ever shown again.*
+3. Enter your **Local Base URL**:
+   - `freellmapi`: `http://localhost:3001/v1`
+   - Ollama: `http://127.0.0.1:11434`
+   - LM Studio: `http://127.0.0.1:1234/v1`
+   *(Trailing `/v1` is handled automatically.)*
+4. Click **Fetch models** → pick a model → click **Test key**.
+   - You should see: `OK [free]: ... pong`.
+
+### Option B — Cloud Provider (OpenAI / OpenRouter / Gemini OpenAI-compat)
+1. Store your provider API key in **Settings** (`provider:openai`, `provider:openrouter`, etc.).
+2. Leave redaction **ON** — the gateway automatically masks sensitive Indian IDs (PAN, Aadhaar, card/account numbers, IFSC, UPI, email, phone) before showing you the Preview.
+
+### Option C — No Key Yet? Use Mock Cloud
+Pick the **Mock Cloud** provider inside any module to safely test the full Preview → Redact → Send → Re-hydrate flow with zero cost and zero network calls.
+
+---
+
+## What's Inside
+
+Every app has its own isolated local database inside `hub/data/` and includes **1-click sample data** so you can explore without uploading anything real.
+
+| App | What It Does |
+| --- | --- |
+| **Finance** | Upload bank/credit-card CSV or PDF statements (with balance checks & review queue), track monthly budgets & expenses, read password-protected **CAS PDF** investment statements, and ask the **Spending Analyst** / **Portfolio Analyst**. |
+| **Home Tutor** | Save learner grade/board/style (nickname only), auto-split weekly study minutes, generate 7-day study plans, get **lesson-wise explanations**, and open **most-viewed YouTube links** per chapter. |
+| **Health Tracker** | Log vitals & lab markers, import **Lab Report PDFs** locally (password supported, editable review list), spot out-of-range flags, and prepare non-advice questions for your doctor. |
+| **Meal Prep** | Saves your **default diet** once, builds 7-day Indian meal plans + grocery lists within your INR budget, has a **Quick Single Recipe** mode (e.g. healthy evening snack), and links to YouTube recipes. |
+| **Trip Planner** | Splits your INR budget automatically (Transport / Stay / Food / Activities / Buffer), tracks a packing checklist, and builds day-by-day itineraries. |
+| **Deal Finder** | Calculates real effective price (`list − card offer − coupon`), highlights the lowest offer and budget fit, and compares trade-offs across offers you paste in. |
+| **Eval & Learning** | Built-in safety & quality scorecard (`23` checks), `👍 / 👎` feedback review, and a human-approved **lessons queue** that improves future prompts only after you click **Approve**. |
+
+Plus three core hub screens in the top navigation: **Audit Log** (history of every AI call), **Costs** (monthly INR spend caps & tracking), and **Settings** (API key vault & model setup).
+
+---
+
+## How Your Privacy Stays Protected
+
+Every single AI call passes through one **Privacy Gateway** before leaving your computer:
+
+1. **Redacts sensitive Indian details** — `PAN`, `Aadhaar`, card numbers (Luhn-checked), bank account numbers, `IFSC`, `UPI IDs`, emails, and Indian phone numbers are replaced with placeholders like `[PAN_1]` and `[UPI_1]`. Amounts and dates stay intact so math still works.
+2. **Shows a side-by-side Preview** — you compare *what stays local* vs *what the provider sees*. You can edit the text, remove parts, switch to a local model, or cancel.
+3. **Runs output safety checks** — catches accidental medical/financial advice, unsafe HTML, stray `<br>` tags, hallucinated YouTube IDs, uncited numbers, or leaked PII.
+4. **Logs everything locally** — every call (even `₹0.00` local ones) is recorded in the **Audit Log** and **Costs** screen. Placeholders are swapped back to real values strictly on your computer after the reply returns.
+
+Every request shows an honest privacy badge (never a vague "Private" label):
+- **`Fully offline`** — goes to a local endpoint on your computer (`127.0.0.1` / `localhost`).
+- **`Minimized exposure`** — goes to a cloud provider with PII redaction turned ON.
+- **`Provider sees your data`** — goes to a cloud provider with PII redaction turned OFF.
+
+---
+
+## Running in Production Mode (Standalone)
+
+If you want to run a built copy without the Vite dev server:
+
+```bash
 npm run build
 npm start
 ```
 
-Serves `dist/` and `/api/command` at **`http://127.0.0.1:4317`** with `Host`/`Origin` validation, a per-session `X-Hub-Token` header, and a strict CSP (`default-src 'self'`).
-
-### Connecting Your Local Model (Ollama / LM Studio / `freellmapi`)
-
-1. Open **Settings** in the top-right pill navigation.
-2. Enter a Key ID (e.g. `provider:freellmapi`) and paste your key → **Store key** *(only the last 4 characters are ever returned to the UI)*.
-3. Set **Local Base URL** (e.g. `http://localhost:3001/v1` or `http://127.0.0.1:11434`). Trailing `/v1` is normalized automatically.
-4. Click **Fetch models** → **Test key**. You should get `OK [free]: ... pong`.
+Open **`http://127.0.0.1:4317`**. It serves the app strictly on loopback (`127.0.0.1`) with local security checks (`Host`/`Origin` validation, session token, and strict CSP).
 
 ---
 
-## All 6 Modules Under One Roof (`modules/`)
+## Useful Commands
 
-Modules are auto-discovered from `modules/*/module.json` and lazy-loaded via `import.meta.glob` (`ui/module-host/ModuleHost.tsx`). Every module declares `network: []` and `crossModuleRead: []`, and stores its own isolated SQLite database under `data/modules/<id>/<db>` (gitignored).
+Run these inside the `hub` folder:
 
-| Module | Local DB | Deterministic Code Features | AI Workflows (via Privacy Gateway) |
-| --- | --- | --- | --- |
-| **Finance** (`finance`) | `finance.db` | Universal **Upload Statement (CSV / PDF)** (auto-detects HDFC/ICICI savings, credit card CSV/PDF, or generic bank CSV/PDF by content signature), password unlock, balance reconciliation + Review Queue, rules-first categorization, recurring detection, **Spend Tracker** (per-category budgets + manual expense/income), **Portfolio Manager** (CAMS/KFintech/NSDL/CDSL password-capable **CAS PDF reader**, integer-paise holdings, P&L, allocation meter) | Cited **Spending Analyst** & non-advice **Portfolio Analyst** |
-| **Home Tutor** (`tutor`) | `tutor.db` | Learner profile (CBSE/ICSE/State, grade, level, teaching method, DPDP nickname note), weighted weekly study-minute allocator (`3×` Needs help / `2×` In progress / `1×` Confident) | **7-day study plan** & **lesson-wise chapter explanations** + **most-viewed YouTube links** (`sp=CAMSAhAB`) per chapter |
-| **Health Tracker** (`health`) | `health.db` | Vitals & lab marker log, BMI/averages/reference-range flags (`Below ref` / `Above ref` / `In range`), local **Lab Report PDF import** (password unlock, editable Review checklist) | Non-advice trend summary & doctor-discussion prep |
-| **Meal Prep** (`meal-prep`) | `meal-prep.db` | **Remembered default diet** (`default_diet`), pantry-first preferences, daily per-person INR budget target | **7-day Indian meal plan** & grocery list + **Quick Single Recipe** (default: *Evening healthy snack*) + clickable **YouTube recipe reference links** |
-| **Trip Planner** (`trip-planner`) | `trip-planner.db` | INR budget split (`25%` Transport / `35%` Stay / `20%` Food / `10%` Activities / `10%` Buffer), toggleable packing checklist | Day-by-day itinerary with honest offline-estimate note |
-| **Deal Finder** (`deal-finder`) | `deal-finder.db` | Effective price (`list − card offer − coupon`), discount % vs MRP, budget & lowest-price badges | Trade-off comparison across pasted offers *(honest `network: []`, no web scraping)* |
-
-Each module includes a **1-click synthetic sample** (stored safely under `modules/*/fixtures/` or built-in sample loaders — never real user data).
-
----
-
-## Privacy, Security & Architecture
-
-### Single Egress Choke Point (7-Stage Privacy Gateway)
-Every AI call across all 6 modules flows through `server/privacy/gateway.mjs`:
-
-1. **Assemble** — combines system prompt, local code-computed context, and user message.
-2. **Redact** — deterministic Indian PII detection (`packages/redaction/src/redactor.mjs`): `PAN`, `Aadhaar`, Luhn-validated `CARD`, contextual bank `ACCT`, `IFSC`, `UPI`, `EMAIL`, and Indian `PHONE`. **Amounts and dates are kept intact** by default for analysis.
-3. **Budget check** — enforces per-module and global monthly INR caps (`80%` soft warning, `100%` hard stop).
-4. **Side-by-side Preview** (`ui/preview/GatewayPreviewDialog.tsx`) — compares *What stays local (full)* vs *What the provider sees (redacted)* with redaction counts, **Edit**, **Remove part**, **Use local model instead**, **Cancel**, and **Approve & Send**.
-5. **Send** — invokes the selected provider adapter (`120s` local / `90s` cloud timeout, `max_tokens` forwarded). Approvals stay retryable on transient errors and are guarded against double-clicks.
-6. **Log** — writes every call (including `₹0.00` local calls) to `audit_log` (with SHA-256 payload hash & optional full payload) and `cost_ledger` (integer `cost_usd_micros` & `cost_inr_paise`).
-7. **Re-hydrate** — restores `[PAN_1]`, `[UPI_1]`, etc. back to original values strictly locally.
-
-### Honest Privacy Tier Labels (§7.1)
-The UI never displays a vague "Private" badge. Every request shows the actual tier in effect:
-- **`Fully offline`** — local loopback endpoint (Ollama / LM Studio / `freellmapi` — *note: if a local proxy forwards externally, keep redaction ON*).
-- **`Minimized exposure`** — cloud provider with deterministic PII redaction enabled.
-- **`Provider sees your data`** — cloud provider with redaction turned off.
-
-### Providers (`server/providers/`)
-- **Local (`local.mjs`)** — OpenAI-compatible loopback endpoints only (strict URL host check for `127.0.0.1`, `localhost`, `::1`), Bearer auth, `/v1/models` discovery, `₹0.00` cost logging.
-- **Mock Cloud (`mock.mjs`)** — deterministic fake cloud adapter that echoes redaction tokens for safe end-to-end testing.
-- **OpenAI / OpenRouter (`openai.mjs`)** — HTTPS-only adapter restricted to an explicit host allowlist (`api.openai.com`, `openrouter.ai`, `generativelanguage.googleapis.com`).
-
-### Local PDF Extraction (`server/ingest/`)
-Pure-JS `pdfjs-dist` (legacy Node build) runs entirely in memory — **no files written to disk, no cloud uploads**:
-- `pdfExtract.mjs` — baseline Y-coordinate line reconstruction for tabular statements/reports, inline password unlock (never stored), and scanned-PDF detection.
-- `labReportParser.mjs` — Indian diagnostic lab markers with ranges, bounds, and noise filtering.
-- `casParser.mjs` — CAMS / KFintech multi-line scheme blocks and NSDL / CDSL single-line ISIN rows.
-- `genericStatementParser.mjs` — universal bank CSV/PDF fallback with running-balance direction inference.
-
-### UI & Response Rendering (`ui/shell/`)
-Styled with **Option C — Bold Pop-Color Studio** (`ui/shell/theme.css`, adapted from Stitch — 100% offline with system font stacks and inline SVG icons, zero external CDN requests). All AI outputs render through a dependency-free, XSS-safe React Markdown component (`AiResponseCard.tsx`) with callout boxes, Day banners, time-slot chips, tables, citation chips, safe `<br />` breaks, safe `http(s)` / YouTube links (no `javascript:` URLs), **Copy**, and **Collapse**.
+```bash
+npm run dev             # Start app + local backend (http://127.0.0.1:1420)
+npm run build           # Build production version into dist/
+npm start               # Serve built app locally (http://127.0.0.1:4317)
+npm run eval            # Run automated safety & quality checks (23/23)
+npm test                # Run test suite (55 tests across 16 suites)
+npm run typecheck       # Check TypeScript types
+npm run lint            # Check code style (ESLint)
+npm run egress-test     # Verify no stray network calls exist in app code
+npm run fixtures-check  # Verify sample files contain no real personal data
+```
 
 ---
 
-## Repository Layout
+## Troubleshooting
+
+- **`node -v` is below 22 (or `node:sqlite` error):** Install **Node.js 22 LTS** or newer from [nodejs.org](https://nodejs.org/), close and reopen your terminal, and run `npm run dev` again.
+- **Port `1420` (or `4317`) already in use:** Stop any previous `npm run dev` / `npm start` terminal window and retry.
+- **Local model returns `HTTP 404`:** Make sure your local server (`freellmapi`, Ollama, or LM Studio) is running, double-check the Base URL in **Settings**, and click **Fetch models** before **Test key**.
+- **`The operation was aborted due to timeout`:** Local models can be slow on large prompts. Retry once the model finishes loading; local requests already allow up to `120s` (`90s` for cloud).
+- **PDF says it looks scanned / no text found:** Image-only scanned PDFs aren't OCR-supported yet. Use a text-selectable PDF or CSV export from your bank/lab.
+- **Want to reset your local data?** Stop the app and delete the `hub/data/` folder (gitignored). The app will recreate fresh databases on next launch.
+
+---
+
+## Folder Map
 
 ```text
 hub/
-├── AGENTS.md                  # Non-negotiable principles & coding-agent rules
-├── server/                    # Local Web App backend (Node 22 + node:sqlite)
-│   ├── app.mjs                # /api/command router, Host/Origin/token checks
-│   ├── index.mjs              # Standalone 127.0.0.1:4317 server
-│   ├── vitePlugin.mjs         # Mounts backend inside `npm run dev`
-│   ├── finance/store.mjs      # Finance DB, reconciliation, budgets, portfolio
-│   ├── ingest/                # Local PDF.js extractor + lab, CAS, bank parsers
-│   ├── privacy/gateway.mjs    # 7-stage single egress choke point
-│   ├── providers/             # adapter, local, mock, openai (allowlisted)
-│   ├── cost/index.mjs         # Integer minor-unit cost ledger & caps
-│   ├── audit/index.mjs        # SHA-256 audit log & payload inspection
-│   ├── storage/               # hub.db + isolated per-module DBs (module_kv)
-│   ├── vault/index.mjs        # AES-256-GCM local vault (last-4 display only)
-│   └── modules/loader.mjs     # Manifest validator (`network: []` enforced)
-├── ui/                        # React + TypeScript shell (Option C theme)
-│   ├── shell/                 # HubShell, theme.css, api.ts, AiResponseCard, markdown
-│   ├── module-host/           # Auto-discovery loader (`import.meta.glob`)
-│   ├── preview/               # Side-by-side redaction GatewayPreviewDialog
-│   ├── audit-log/             # AuditLogScreen (filters, payload inspect, delete all)
-│   ├── costs/                 # CostsScreen (en-IN INR, caps, exchange rate)
-│   └── settings/              # SettingsScreen (vault, Fetch models, gateway test)
-├── modules/                   # Plug-in modules (each isolated with its own DB & tests)
-│   ├── finance/               # migrations/, skills/, fixtures/, tests/, ui/
-│   ├── tutor/
-│   ├── health/
-│   ├── meal-prep/
-│   ├── trip-planner/
-│   └── deal-finder/
-├── packages/
-│   ├── contract/              # manifest.schema.json, Zod mirror, data/models.json, free-tier-notices.json
-│   └── redaction/             # Deterministic Indian PII detectors & tokenizer
-├── scripts/
-│   ├── egress-grep.mjs        # CI guard: blocks network imports outside providers/privacy/api.ts
-│   └── fixtures-check.mjs     # CI guard: rejects oversized, `.real.`, or PII-matching fixtures
-└── src-tauri/                 # Parked Tauri v2 + Rust + SQLCipher + keyring scaffold (for later packaging)
+├── AGENTS.md           # Rules for contributors & AI coding agents
+├── modules/            # The 6 apps (finance, tutor, health, meal-prep, trip-planner, deal-finder)
+├── server/             # Local backend: privacy gateway, PDF parsers, vault, eval & learning loop
+├── ui/                 # React screens, theme, preview dialog, Eval & Learning UI
+├── packages/           # Shared schemas & Indian PII redaction engine
+├── scripts/            # Safety checks (egress-grep, fixtures-check, eval)
+├── data/               # Your local databases & encrypted key vault (created at runtime, gitignored)
+└── src-tauri/          # Parked desktop packaging scaffold (Tauri v2 + Rust) for later
 ```
 
 ---
 
-## Checks & Tests
+## Honest Limits (What This Does *Not* Do Yet)
 
-```powershell
-npm run typecheck       # TypeScript strict check
-npm run lint            # ESLint 9 flat config
-npm run egress-test     # Static guard: no stray fetch/network calls
-npm run fixtures-check  # Blocks oversized or real-PII fixture files
-npm test                # Vitest (52 tests across 15 suites)
-npm run build           # Production Vite build (dist/)
-```
+- **Local Web App storage:** In web mode, local SQLite databases in `data/` are unencrypted on disk, and the API key vault key sits beside them (`data/.vault.key`, gitignored). Full OS keychain + SQLCipher encryption are planned for the future desktop app build.
+- **No OCR yet:** Scanned image-only PDFs are detected and reported honestly; OCR (Tesseract) is not bundled yet.
+- **No live web scraping:** Deal Finder compares offers you paste in; Trip Planner uses offline estimates rather than live ticket/hotel prices.
+- **No professional advice:** Finance, Health, and Meal Prep explain and organize your data only — they never give investment, tax, medical, or prescription advice.
+- **YouTube links:** Home Tutor and Meal Prep link to real YouTube search URLs so links always work without hallucinated video IDs or extra API calls.
+- **Not a finished commercial product:** Before charging users, legal items like a DPDP privacy notice (especially for Home Tutor), GST/UPI setup, and code signing still need to be completed.
 
 ---
 
-## Honest Limits & Deferred Items
+## For Developers & Contributors
 
-- **Local Web App mode encryption:** Uses built-in `node:sqlite` (unencrypted on disk) and an AES-256-GCM vault whose key file sits beside it (`data/.vault.key`, gitignored). The UI labels this honestly. Native OS keychain (`keyring` / DPAPI) and SQLCipher encryption are planned for the desktop packaging phase (`src-tauri/` is kept parked for that, or Electron can wrap the same Node/React code without Rust).
-- **Scanned PDFs:** Image-only PDFs without selectable text are detected and reported honestly; OCR (Tesseract) is not bundled yet.
-- **No advice:** Finance Portfolio, Health Tracker, and Meal Prep analyze and explain only — they never give investment, tax, medical, or prescription advice.
-- **No live web scraping:** Deal Finder compares pasted/entered listings only; Trip Planner does not fetch live ticket/hotel prices.
-- **YouTube references:** Meal Prep and Home Tutor use real YouTube search URLs (with `sp=CAMSAhAB` view-count sorting in Tutor) so links always work without hallucinated `watch?v=` IDs or API egress.
-- **Pre-launch legal items (if commercializing):** Review DPDP privacy notice (and kids'-data handling before public launch of Home Tutor), GST/UPI payment setup, and Windows code signing.
+Please read [AGENTS.md](./AGENTS.md) before changing code. It lists the non-negotiable rules:
+- Use **synthetic sample data only** (never commit real statements or PII).
+- Route **all network calls** through `server/privacy/` and `server/providers/` only.
+- Store money as **integer minor units (paise)** — never floats.
+- Keep all **UI assets 100% offline** (no external CDN fonts, scripts, or icons).
+- Keep the **self-learning loop user-approved** (pending lessons never auto-inject).
