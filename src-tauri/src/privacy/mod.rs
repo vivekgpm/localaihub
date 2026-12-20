@@ -435,7 +435,7 @@ mod tests {
         assert_eq!(audits.len(), 1);
         assert_eq!(audits[0].id, result.audit_id);
 
-        let spent = monthly_spend_paise(&db, &chrono::Utc::now().format("%Y-%m").to_string(), Some("finance")).unwrap();
+        let spent = monthly_spend_paise(&db, &crate::time_util::utc_now_year_month(), Some("finance")).unwrap();
         assert!(spent > 0);
     }
 

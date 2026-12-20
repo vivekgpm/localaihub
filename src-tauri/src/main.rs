@@ -12,6 +12,7 @@ mod modules;
 mod privacy;
 mod providers;
 mod storage;
+mod time_util;
 mod vault;
 
 use modules::loader::ModuleLoader;

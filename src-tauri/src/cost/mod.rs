@@ -64,7 +64,7 @@ pub struct CostSummary {
 }
 
 pub fn current_month_prefix() -> String {
-    chrono::Utc::now().format("%Y-%m").to_string()
+    crate::time_util::utc_now_year_month()
 }
 
 pub fn get_usd_to_inr_rate_paise(db: &HubDb) -> i64 {
@@ -95,7 +95,7 @@ pub fn get_module_cap_paise(db: &HubDb, module_id: &str) -> Option<i64> {
 
 pub fn record_cost(db: &HubDb, entry: &CostEntry) -> anyhow::Result<String> {
     let id = Uuid::new_v4().to_string();
-    let ts = chrono::Utc::now().to_rfc3339();
+    let ts = crate::time_util::utc_now_rfc3339();
     db.with_conn(|conn| {
         conn.execute(
             "INSERT INTO cost_ledger

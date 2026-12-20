@@ -204,7 +204,7 @@ impl HubDb {
             tx.execute_batch(sql)?;
             tx.execute(
                 "INSERT INTO schema_migrations (version, applied_at) VALUES (?1, ?2)",
-                params![version, chrono::Utc::now().to_rfc3339()],
+                params![version, crate::time_util::utc_now_rfc3339()],
             )?;
             tx.commit()?;
         }

@@ -72,7 +72,7 @@ pub fn should_store_payloads(db: &HubDb) -> bool {
 
 pub fn record_audit(db: &HubDb, entry: &AuditWriteEntry) -> anyhow::Result<String> {
     let id = Uuid::new_v4().to_string();
-    let ts = chrono::Utc::now().to_rfc3339();
+    let ts = crate::time_util::utc_now_rfc3339();
     let payload_hash = hash_payload(&entry.sent_payload);
     let payload_blob = if should_store_payloads(db) {
         Some(entry.sent_payload.clone())
