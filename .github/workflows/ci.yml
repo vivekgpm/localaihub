@@ -42,6 +42,42 @@ jobs:
           cargo install cargo-deny --locked
           cd src-tauri && cargo deny check
 
+      - name: Configure OpenSSL for SQLCipher (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $candidates = @(
+            'C:\Program Files\OpenSSL',
+            'C:\Program Files\OpenSSL-Win64',
+            'C:\Program Files\OpenSSL-v3'
+          )
+          $opensslDir = $candidates | Where-Object { Test-Path (Join-Path $_ 'include\openssl\ssl.h') } | Select-Object -First 1
+          if (-not $opensslDir) {
+            throw "Preinstalled OpenSSL headers not found under: $($candidates -join ', ')"
+          }
+          $libCandidates = @(
+            (Join-Path $opensslDir 'lib\VC\x64\MD'),
+            (Join-Path $opensslDir 'lib\VC'),
+            (Join-Path $opensslDir 'lib')
+          )
+          $libDir = $libCandidates | Where-Object { Test-Path (Join-Path $_ 'libcrypto.lib') } | Select-Object -First 1
+          if (-not $libDir) {
+            $match = Get-ChildItem -Path (Join-Path $opensslDir 'lib') -Filter 'libcrypto.lib' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($match) { $libDir = $match.DirectoryName }
+          }
+          if (-not $libDir) {
+            throw "libcrypto.lib not found under $opensslDir\lib"
+          }
+          $includeDir = Join-Path $opensslDir 'include'
+          $binDir = Join-Path $opensslDir 'bin'
+          echo "OPENSSL_DIR=$opensslDir" >> $env:GITHUB_ENV
+          echo "OPENSSL_INCLUDE_DIR=$includeDir" >> $env:GITHUB_ENV
+          echo "OPENSSL_LIB_DIR=$libDir" >> $env:GITHUB_ENV
+          echo "$binDir" >> $env:GITHUB_PATH
+          Write-Host "Using OPENSSL_DIR=$opensslDir"
+          Write-Host "Using OPENSSL_INCLUDE_DIR=$includeDir"
+          Write-Host "Using OPENSSL_LIB_DIR=$libDir"
+
       - name: Rust tests
         run: cd src-tauri && cargo test
 
