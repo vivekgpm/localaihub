@@ -22,6 +22,8 @@ allow = [
   "0BSD",
   "CDLA-Permissive-2.0",
   "Unlicense",
+  # File-level weak copyleft; required by transitive Tauri dependency `selectors`.
+  "MPL-2.0",
 ]
 
 [bans]
