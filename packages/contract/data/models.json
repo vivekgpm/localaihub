@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-19",
+  "usdToInrDefault": 85.0,
+  "models": [
+    {
+      "provider": "local",
+      "id": "llama3",
+      "label": "Local model (Ollama / freellmapi)",
+      "taskClasses": ["classify", "extract", "reason"],
+      "maxContext": 8192,
+      "inputUsdPer1MTokens": 0,
+      "outputUsdPer1MTokens": 0,
+      "supportsTools": false,
+      "supportsJson": true,
+      "supportsVision": false
+    },
+    {
+      "provider": "mock",
+      "id": "mock-small-v1",
+      "label": "Mock Cloud Small (testing only)",
+      "taskClasses": ["classify", "extract"],
+      "maxContext": 32768,
+      "inputUsdPer1MTokens": 0.15,
+      "outputUsdPer1MTokens": 0.6,
+      "supportsTools": true,
+      "supportsJson": true,
+      "supportsVision": false
+    },
+    {
+      "provider": "mock",
+      "id": "mock-reason-v1",
+      "label": "Mock Cloud Reasoning (testing only)",
+      "taskClasses": ["reason", "long-document"],
+      "maxContext": 128000,
+      "inputUsdPer1MTokens": 2.5,
+      "outputUsdPer1MTokens": 10.0,
+      "supportsTools": true,
+      "supportsJson": true,
+      "supportsVision": true
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4o-mini",
+      "label": "OpenAI GPT-4o mini",
+      "taskClasses": ["classify", "extract", "reason"],
+      "maxContext": 128000,
+      "inputUsdPer1MTokens": 0.15,
+      "outputUsdPer1MTokens": 0.6,
+      "supportsTools": true,
+      "supportsJson": true,
+      "supportsVision": true
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/gpt-4o-mini",
+      "label": "OpenRouter (GPT-4o mini)",
+      "taskClasses": ["classify", "extract", "reason"],
+      "maxContext": 128000,
+      "inputUsdPer1MTokens": 0.15,
+      "outputUsdPer1MTokens": 0.6,
+      "supportsTools": true,
+      "supportsJson": true,
+      "supportsVision": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-19",
+  "defaultNotice": "Some free-tier API keys allow providers to use prompts to improve their models. For financial data, prefer a local model or a billing-enabled paid key. Redaction and per-request preview stay ON by default for free or unknown keys.",
+  "providers": {
+    "local": "Runs on your loopback address (Ollama / LM Studio / freellmapi). Note: if your local endpoint proxies externally, verify its upstream privacy policy.",
+    "mock": "Simulated cloud provider for local testing. No data leaves your machine.",
+    "gemini": "Google AI Studio free-tier API prompts may be reviewed and used to improve products. Use a billing-enabled project for sensitive financial statements.",
+    "openai": "Review your OpenAI API data-sharing settings; paid API traffic is not used for training by default unless you opt in.",
+    "anthropic": "Review your Anthropic API tier and retention settings before sending sensitive documents."
+  }
+}
