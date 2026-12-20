@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install JS dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Egress test (source-level)
+        run: npm run egress-test
+
+      - name: Fixtures check (size & PII patterns)
+        run: npm run fixtures-check
+
+      - name: Unit tests (TS)
+        run: npm test
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo deny
+        run: |
+          cargo install cargo-deny --locked
+          cd src-tauri && cargo deny check
+
+      - name: Rust tests
+        run: cd src-tauri && cargo test
+
+      - name: npm audit
+        run: npm audit --audit-level=high

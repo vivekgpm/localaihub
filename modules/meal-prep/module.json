@@ -1,0 +1,25 @@
+{
+  "id": "meal-prep",
+  "name": "Meal Prep",
+  "version": "0.1.0",
+  "hubApi": "^1.0",
+  "data": {
+    "db": "meal-prep.db",
+    "migrations": "migrations/"
+  },
+  "permissions": {
+    "ingest": ["json"],
+    "providers": { "allow": true, "maxSpendPerMonthINR": 150 },
+    "sharedProfile": { "read": ["locale"], "write": [] },
+    "crossModuleRead": [],
+    "network": []
+  },
+  "skills": [],
+  "agents": ["agents/meal-planner"],
+  "schedules": [],
+  "ui": {
+    "entry": "ui/index.tsx",
+    "nav": { "label": "Meal Prep", "icon": "utensils" }
+  },
+  "redaction": { "profile": "meal-prep-default" }
+}

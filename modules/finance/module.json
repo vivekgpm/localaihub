@@ -1,0 +1,24 @@
+{
+  "id": "finance",
+  "name": "Finance",
+  "version": "0.1.0",
+  "hubApi": "^1.0",
+  "data": {
+    "db": "finance.db",
+    "migrations": "migrations/"
+  },
+  "permissions": {
+    "ingest": ["pdf", "csv", "xlsx"],
+    "providers": { "allow": true, "maxSpendPerMonthINR": 300 },
+    "sharedProfile": { "read": ["currency", "locale"], "write": [] },
+    "crossModuleRead": [],
+    "network": []
+  },
+  "skills": ["skills/parse-statement", "skills/categorize", "skills/detect-recurring"],
+  "agents": ["agents/spending-analyst", "agents/monthly-reviewer"],
+  "schedules": [
+    { "id": "monthly-review", "cron": "0 9 1 * *", "agent": "monthly-reviewer", "mode": "draft" }
+  ],
+  "ui": { "entry": "ui/index.tsx", "nav": { "label": "Finance", "icon": "wallet" } },
+  "redaction": { "profile": "finance-default" }
+}

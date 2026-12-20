@@ -1,0 +1,10 @@
+{
+  "note": "SYNTHETIC_FIXTURE — sample Indian weekly meal prep configuration.",
+  "diet": "Vegetarian",
+  "region": "South & North Indian mix",
+  "servings": 2,
+  "maxPrepMinutes": 30,
+  "weeklyBudgetInr": 2500,
+  "goal": "High protein, weekday office-friendly tiffins",
+  "pantry": ["Moong dal", "Paneer", "Ragi flour", "Brown rice", "Curd", "Spinach", "Soya chunks", "Besan"]
+}

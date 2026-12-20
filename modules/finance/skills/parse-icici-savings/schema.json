@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ParseIciciSavingsOutput",
+  "type": "object",
+  "required": ["format", "openingMinor", "closingMinor", "transactions"],
+  "properties": {
+    "format": { "const": "parse-icici-savings" },
+    "openingMinor": { "type": "integer" },
+    "closingMinor": { "type": "integer" },
+    "transactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "descriptionRaw", "amountMinor", "currency", "confidence"],
+        "properties": {
+          "date": { "type": "string" },
+          "descriptionRaw": { "type": "string" },
+          "amountMinor": { "type": "integer" },
+          "currency": { "const": "INR" },
+          "confidence": { "type": "number" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# SYNTHETIC_FIXTURE — Deliberate balance mismatch to test Review Queue
+# Account: Demo HDFC Mismatch (XXXX0303)
+# Opening Balance: 50000.00
+# Closing Balance: 49999.00
+Date,Narration,Chq/Ref No,Value Dt,Withdrawal Amt,Deposit Amt,Closing Balance
+02/12/2026,UPI-ZOMATO LUNCH,REF9001,02/12/2026,500.00,,49500.00
+05/12/2026,MIS,REF9002,05/12/2026,200.00,,49300.00

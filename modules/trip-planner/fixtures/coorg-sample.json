@@ -1,0 +1,15 @@
+{
+  "note": "SYNTHETIC_FIXTURE — sample domestic weekend trip configuration.",
+  "destination": "Coorg (Kodagu), Karnataka",
+  "origin": "Bengaluru",
+  "days": 4,
+  "travelers": 2,
+  "totalBudgetInr": 32000,
+  "style": "Relaxed nature & coffee estates",
+  "packing": [
+    { "id": "p1", "label": "Light rain jacket", "done": false },
+    { "id": "p2", "label": "Walking shoes", "done": false },
+    { "id": "p3", "label": "ID proofs (keep offline)", "done": false },
+    { "id": "p4", "label": "Power bank & chargers", "done": false }
+  ]
+}

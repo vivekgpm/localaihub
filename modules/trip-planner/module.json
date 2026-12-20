@@ -1,0 +1,25 @@
+{
+  "id": "trip-planner",
+  "name": "Trip Planner",
+  "version": "0.1.0",
+  "hubApi": "^1.0",
+  "data": {
+    "db": "trip-planner.db",
+    "migrations": "migrations/"
+  },
+  "permissions": {
+    "ingest": ["json"],
+    "providers": { "allow": true, "maxSpendPerMonthINR": 150 },
+    "sharedProfile": { "read": ["locale", "currency"], "write": [] },
+    "crossModuleRead": [],
+    "network": []
+  },
+  "skills": [],
+  "agents": ["agents/itinerary-planner"],
+  "schedules": [],
+  "ui": {
+    "entry": "ui/index.tsx",
+    "nav": { "label": "Trip Planner", "icon": "compass" }
+  },
+  "redaction": { "profile": "trip-default" }
+}

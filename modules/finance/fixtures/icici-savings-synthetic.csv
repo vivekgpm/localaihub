@@ -1,0 +1,10 @@
+# SYNTHETIC_FIXTURE — Fabricated demo statement only (never real data)
+# Account: Demo ICICI Savings (XXXX0202)
+# Opening Balance: 80000.00
+# Closing Balance: 73702.00
+Transaction Date,Transaction Remarks,Withdrawal Amount (INR),Deposit Amount (INR),Balance (INR)
+02-12-2026,UPI/AMAZON INDIA SHOPPING,3299.00,,76701.00
+04-12-2026,UPI/SWIGGY DINING,720.00,,75981.00
+06-12-2026,SPOTIFY INDIA SUBSCRIPTION,119.00,,75862.00
+09-12-2026,UPI/APOLLO PHARMACY,560.00,,75302.00
+14-12-2026,UPI/HPCL FUEL PUMP,1600.00,,73702.00

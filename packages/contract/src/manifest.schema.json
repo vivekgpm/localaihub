@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local-first-ai-hub/schemas/module.schema.json",
+  "title": "ModuleManifest",
+  "type": "object",
+  "required": ["id", "name", "version", "hubApi", "data", "permissions", "ui"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "hubApi": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": ["db", "migrations"],
+      "additionalProperties": false,
+      "properties": {
+        "db": { "type": "string" },
+        "migrations": { "type": "string" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "required": ["ingest", "providers", "sharedProfile", "crossModuleRead", "network"],
+      "additionalProperties": false,
+      "properties": {
+        "ingest": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["pdf", "csv", "xlsx", "json"] }
+        },
+        "providers": {
+          "type": "object",
+          "required": ["allow", "maxSpendPerMonthINR"],
+          "additionalProperties": false,
+          "properties": {
+            "allow": { "type": "boolean" },
+            "maxSpendPerMonthINR": { "type": "number", "minimum": 0 }
+          }
+        },
+        "sharedProfile": {
+          "type": "object",
+          "required": ["read", "write"],
+          "additionalProperties": false,
+          "properties": {
+            "read": { "type": "array", "items": { "type": "string" } },
+            "write": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "crossModuleRead": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Empty by default. Cross-module access requires an explicit per-user grant."
+        },
+        "network": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "MUST be empty for every first-party module. Modules never open sockets directly."
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "agents": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "schedules": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["id", "cron", "agent", "mode"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "cron": { "type": "string" },
+          "agent": { "type": "string" },
+          "mode": { "type": "string", "enum": ["draft", "interactive"] }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "required": ["entry", "nav"],
+      "additionalProperties": false,
+      "properties": {
+        "entry": { "type": "string" },
+        "nav": {
+          "type": "object",
+          "required": ["label", "icon"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string" },
+            "icon": { "type": "string" }
+          }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "type": "string" }
+      }
+    }
+  }
+}

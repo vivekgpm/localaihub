@@ -1,0 +1,22 @@
+[graph]
+# cargo-deny config — fails CI on known-vulnerable or disallowed dependencies.
+# Expand this as real dependencies accumulate in later sprints.
+
+[advisories]
+vulnerability = "deny"
+unmaintained = "warn"
+yanked = "deny"
+
+[licenses]
+unlicensed = "deny"
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"

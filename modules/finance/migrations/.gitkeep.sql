@@ -1,0 +1,9 @@
+-- Finance module migrations (Technical Spec §9, §11).
+-- Forward-only, versioned, run in a transaction. The Hub takes a backup
+-- before applying any migration (see src-tauri/src/storage).
+--
+-- M0: no tables yet — this file is a placeholder so the migrations/
+-- directory structure matches module.json's "migrations": "migrations/"
+-- from the first commit. Sprint 5 of the build plan (M2) adds the real
+-- accounts/statements/transactions/rules/recurring tables here, as
+-- 0001_initial.sql or similar, once the migration runner exists.

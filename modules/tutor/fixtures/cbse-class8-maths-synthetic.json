@@ -1,0 +1,18 @@
+{
+  "note": "SYNTHETIC_FIXTURE — fabricated sample syllabus for testing only (no real student data).",
+  "nickname": "Student A",
+  "board": "CBSE",
+  "grade": 8,
+  "subject": "Mathematics",
+  "dailyMinutes": 45,
+  "teachingMethod": "Visual & step-by-step",
+  "level": "Average — needs extra practice on word problems",
+  "topics": [
+    { "id": "t1", "title": "Linear Equations in One Variable", "status": "needs_help" },
+    { "id": "t2", "title": "Understanding Quadrilaterals", "status": "needs_help" },
+    { "id": "t3", "title": "Squares and Square Roots", "status": "in_progress" },
+    { "id": "t4", "title": "Comparing Quantities (Percentages & Interest)", "status": "needs_help" },
+    { "id": "t5", "title": "Algebraic Expressions and Identities", "status": "in_progress" },
+    { "id": "t6", "title": "Rational Numbers", "status": "confident" }
+  ]
+}

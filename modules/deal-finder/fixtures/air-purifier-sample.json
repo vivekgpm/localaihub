@@ -1,0 +1,11 @@
+{
+  "note": "SYNTHETIC_FIXTURE — fabricated product listings for offline deal comparison testing.",
+  "targetProduct": "HEPA Air Purifier for Bedroom (300–400 sq ft)",
+  "maxBudgetInr": 12000,
+  "priorities": "Low filter replacement cost, quiet sleep mode, 2+ yr warranty",
+  "offers": [
+    { "id": "d1", "store": "Store A", "title": "AeroPure H13 Compact", "mrpInr": 16999, "listPriceInr": 11999, "cardOfferInr": 1000, "couponInr": 500, "warrantyMonths": 24, "note": "Filter ~₹1,400/yr" },
+    { "id": "d2", "store": "Store B", "title": "CleanAir Mini Plus", "mrpInr": 14999, "listPriceInr": 9999, "cardOfferInr": 500, "couponInr": 0, "warrantyMonths": 12, "note": "Filter ~₹2,200/yr" },
+    { "id": "d3", "store": "Store C", "title": "AeroPure H13 Compact", "mrpInr": 16999, "listPriceInr": 12499, "cardOfferInr": 1500, "couponInr": 0, "warrantyMonths": 24, "note": "Includes spare pre-filter" }
+  ]
+}

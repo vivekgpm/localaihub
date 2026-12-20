@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+target/
+*.db
+*.sqlite
+.DS_Store
+.vscode/
+.idea/
+src-tauri/target/
+src-tauri/gen/
+
+# Never commit real secrets or real user data.
+*.env
+*.key
+fixtures/**/*.real.*

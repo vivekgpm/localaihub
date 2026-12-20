@@ -1,0 +1,25 @@
+{
+  "id": "health",
+  "name": "Health Tracker",
+  "version": "0.1.0",
+  "hubApi": "^1.0",
+  "data": {
+    "db": "health.db",
+    "migrations": "migrations/"
+  },
+  "permissions": {
+    "ingest": ["pdf", "csv", "json"],
+    "providers": { "allow": true, "maxSpendPerMonthINR": 200 },
+    "sharedProfile": { "read": ["locale"], "write": [] },
+    "crossModuleRead": [],
+    "network": []
+  },
+  "skills": [],
+  "agents": ["agents/health-logger"],
+  "schedules": [],
+  "ui": {
+    "entry": "ui/index.tsx",
+    "nav": { "label": "Health", "icon": "heart" }
+  },
+  "redaction": { "profile": "health-default" }
+}

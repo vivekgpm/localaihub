@@ -1,0 +1,15 @@
+{
+  "note": "SYNTHETIC_FIXTURE — fabricated wellness & lab readings only (never real patient data).",
+  "heightCm": 172,
+  "entries": [
+    { "id": "h1", "date": "2026-12-01", "weightKg": 74.2, "systolic": 122, "diastolic": 78, "restingHr": 68, "sleepHrs": 6.8, "steps": 7200, "note": "Normal weekday" },
+    { "id": "h2", "date": "2026-12-05", "weightKg": 73.9, "systolic": 118, "diastolic": 76, "restingHr": 66, "sleepHrs": 7.4, "steps": 9400, "note": "Morning walk" },
+    { "id": "h3", "date": "2026-12-10", "weightKg": 73.5, "systolic": 124, "diastolic": 80, "restingHr": 70, "sleepHrs": 6.2, "steps": 5800, "note": "Late work night" },
+    { "id": "h4", "date": "2026-12-15", "weightKg": 73.3, "systolic": 120, "diastolic": 77, "restingHr": 65, "sleepHrs": 7.6, "steps": 10200, "note": "Weekend hike" }
+  ],
+  "labs": [
+    { "id": "l1", "date": "2026-11-20", "marker": "HbA1c", "value": 5.4, "unit": "%", "refLow": 4.0, "refHigh": 5.6 },
+    { "id": "l2", "date": "2026-11-20", "marker": "Vitamin D (25-OH)", "value": 21, "unit": "ng/mL", "refLow": 30, "refHigh": 100 },
+    { "id": "l3", "date": "2026-11-20", "marker": "LDL Cholesterol", "value": 112, "unit": "mg/dL", "refLow": 0, "refHigh": 100 }
+  ]
+}
